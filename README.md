@@ -209,7 +209,7 @@ filipino-cookbook-client-pangan/
 - **Client Developer:** Joshua Janary Pangan
 - **Course and Section:** Bachelor of Science in Information Technology - 4A
 - **GitHub Username:** notEpicsans
-- **Repository Link:** -
+- **Repository Link:** https://github.com/notEpicsans/filipino-cookbook-client-pangan.git
 - **Date Completed:** August 1, 2026
 - **API Consumed From:** Paolo Botones
 - **Repository Link:** https://github.com/borklaz3r/filipino-cookbook-api-botones.git
