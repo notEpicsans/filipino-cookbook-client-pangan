@@ -72,8 +72,6 @@ pure HTML, CSS, and JavaScript.
 ### Steps
 
 1. **Download or clone this repository**
-   ```bash
-   git clone https://github.com/notEpicsans/filipino-cookbook-client-pangan.git
    ```
 
 2. **Place the project in your XAMPP web root**
@@ -146,6 +144,21 @@ Screenshots are located in the `ScreenshotsOfUI/` folder at the project root.
 Test Client #1
 ![Test](ScreenshotsOfUI/TestUI1.png)
 
+Test Client #2
+![Test](ScreenshotsOfUI/TestUI2.png)
+
+Test Client #3
+![Test](ScreenshotsOfUI/TestUI3.png)
+
+Test Client #4
+![Test](ScreenshotsOfUI/TestUI4.png)
+
+Test Client #5
+![Test](ScreenshotsOfUI/TestUI5.png)
+
+Test Client #6
+![Test](ScreenshotsOfUI/TestUI6.png)
+
 
 ## 7. API Source and Acknowledgment
 
@@ -194,9 +207,9 @@ filipino-cookbook-client-pangan/
 - **Course and Section:** Bachelor of Science in Information Technology - 4A
 - **GitHub Username:** notEpicsans
 - **Repository Link:** -
-- **Date Completed:** [Date]
+- **Date Completed:** August 1, 2026
 - **API Consumed From:** Paolo Botones
-- **Repository Link:** -  
+- **Repository Link:** https://github.com/borklaz3r/filipino-cookbook-api-botones.git
 
 ---
 
