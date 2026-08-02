@@ -72,11 +72,14 @@ pure HTML, CSS, and JavaScript.
 ### Steps
 
 1. **Download or clone this repository**
+   ```bash
+   git clone https://github.com/notEpicsans/filipino-cookbook-api-botones.git
    ```
+   Or download it as ZIP file
 
 2. **Place the project in your XAMPP web root**
    ```
-   C:\xampp\htdocs\filipino-cookbook-client-pangan\
+   C:\xampp\htdocs\filipino-cookbook-api-botones\
    ```
 
 3. **Configure the API base URL and token**
