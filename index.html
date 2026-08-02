@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lutong Pinoy – Filipino Cookbook</title>
+  <link rel="stylesheet" href="food.css" />
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <header>
+    <a class="brand" href="#">
+      <div class="brand-icon">🍲</div>
+      <div class="brand-text">
+        <strong>Lutong Pinoy</strong>
+        <span>Filipino Cookbook</span>
+      </div>
+    </a>
+
+    <div class="header-actions">
+      <button class="btn-browse" id="openBrowseModalBtn">
+        📚 Browse
+      </button>
+
+      <button class="btn-add-dish" id="openAddModalBtn">
+        <span class="plus-icon">+</span> Add Dish
+      </button>
+    </div>
+
+    <div class="search-bar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="text" placeholder="Search any dish..." autocomplete="off" />
+      </div>
+      <button class="btn-go" id="searchBtn">Go</button>
+    </div>
+  </header>
+
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <p class="hero-label">Mga Lutuin ng Pilipinas</p>
+    <div class="hero-banner">
+      <h1>Discover the Heart of Filipino Cooking</h1>
+      <p>Explore hundreds of authentic recipes — from sinigang to adobo, kare-kare to lechon. Every dish tells a story.</p>
+    </div>
+  </section>
+
+  <!-- ── Layout: sidebar filters + content grid ── -->
+  <div class="app-layout">
+    <aside class="sidebar">
+      <h3 class="sidebar-title">Categories</h3>
+      <!-- Category filter buttons (now a vertical sidebar list) -->
+      <div class="filters" id="filterBar">
+        <button class="filter-btn active" data-category="All">All Dishes</button>
+      </div>
+    </aside>
+
+    <main>
+      <p class="dish-count" id="dishCount">Loading dishes…</p>
+      <div class="food-grid" id="foodGrid">
+        <div class="spinner">Loading Filipino dishes…</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ── Food Detail Modal ── -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal" id="modalBox">
+      <img id="modalImg" class="modal-img" src="" alt="" />
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <div class="modal-meta">
+              <span class="badge badge-cat"  id="modalCategory"></span>
+              <span class="badge badge-orig" id="modalOrigin"></span>
+            </div>
+          </div>
+          <button class="btn-close" id="modalClose" aria-label="Close">✕</button>
+        </div>
+
+        <div class="modal-section">
+          <h4>Ingredients</h4>
+          <div class="ingredients-list" id="modalIngredients"></div>
+        </div>
+
+        <div class="modal-section">
+          <h4>Instructions</h4>
+          <p class="instructions-text" id="modalInstructions"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Add Food Modal ── -->
+  <div class="modal-overlay" id="addModalOverlay" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal add-modal" id="addModalBox">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="addModalTitle">Add a New Dish</h2>
+            <p class="add-modal-sub">Contributes to the Filipino Cookbook API</p>
+          </div>
+          <button class="btn-close" id="addModalClose" aria-label="Close">✕</button>
+        </div>
+
+        <form id="addFoodForm" class="add-food-form">
+          <div class="form-group">
+            <label for="foodNameInput">Dish name</label>
+            <input type="text" id="foodNameInput" name="food_name" placeholder="e.g. Bicol Express" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="categorySelect">Category</label>
+              <select id="categorySelect" name="category_id" required>
+                <option value="" disabled selected>Loading…</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="originSelect">Origin</label>
+              <select id="originSelect" name="origin_id" required>
+                <option value="" disabled selected>Loading…</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="instructionsInput">Cooking instructions</label>
+            <textarea id="instructionsInput" name="instructions" rows="4" placeholder="Describe how to prepare this dish..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Ingredients</label>
+            <div class="ingredient-checklist" id="ingredientChecklist">
+              <span class="checklist-loading">Loading ingredients…</span>
+            </div>
+          </div>
+
+          <div class="form-error" id="addFormError"></div>
+
+          <button type="submit" class="btn-submit-food" id="submitFoodBtn">
+            <span class="btn-submit-label">Add Dish</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Browse Reference Data Modal ── -->
+  <!-- Demonstrates GET /categories, GET /origins, and GET /ingredients --
+       the API's data-lookup features, browsable directly rather than
+       only used internally by the Add Dish form. -->
+  <div class="modal-overlay" id="browseModalOverlay" role="dialog" aria-modal="true" aria-labelledby="browseModalTitle">
+    <div class="modal browse-modal" id="browseModalBox">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="browseModalTitle">Browse Reference Data</h2>
+            <p class="add-modal-sub">Straight from the Filipino Cookbook API</p>
+          </div>
+          <button class="btn-close" id="browseModalClose" aria-label="Close">✕</button>
+        </div>
+
+        <div class="browse-tabs" id="browseTabs">
+          <button class="browse-tab active" data-tab="categories">Categories</button>
+          <button class="browse-tab" data-tab="origins">Origins</button>
+          <button class="browse-tab" data-tab="ingredients">Ingredients</button>
+        </div>
+
+        <div class="browse-tab-panel" id="browsePanel">
+          <div class="checklist-loading">Loading…</div>
+        </div>
+
+        <p class="browse-endpoint-note" id="browseEndpointNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast Notification ── -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ── Footer ── -->
+  <footer>
+    <span>Lutong Pinoy</span>
+    <span class="api-badges">
+      <span class="api-badge">🔒 Bearer Token Authentication</span>
+      <span class="api-badge">📦 JSON REST API</span>
+    </span>
+    <span>Made with ❤️ for Filipino cuisine</span>
+  </footer>
+
+  <button class="help-btn" title="Help">?</button>
+
+  <script>
+    /* ================================================================
+       Configuration
+       ----------------------------------------------------------------
+       This client consumes the Filipino Cookbook API developed by
+       Botones (Part 4 selected classmate). Running locally at
+       htdocs/filipino-cookbook-api-botones/api -- adjust if your local
+       folder name differs.
+    ================================================================ */
+    const API_BASE  = 'http://localhost/filipino-cookbook-api-botones/public/api';
+    const API_TOKEN = 'dmmmsu-cookbook-token-2026';
+
+    /* Map food_name (lowercase) → local image filename.
+       Images live in ./img/ (sibling to this HTML file). */
+    const IMAGE_MAP = {
+      'adobo':             'adobo.jpg',
+      'sinigang':          'sinigang.jpg',
+      'sinigang na baboy':  'sinigang.jpg',
+      'kare-kare':         'kare-kare.jpg',
+      'tinola':            'tinola.jpg',
+      'chicken tinola':    'tinola.jpg',
+      'bicol express':     'bicolexpress.jpg',
+      'pinakbet':          'pinakbet.jpg',
+      'laing':             'laing.jpg',
+      'menudo':            'menudo.jpg',
+      'afritada':          'afritada.jpg',
+      'pancit canton':     'pancitcanton.jpg',
+      'lumpiang shanghai': 'lumpia.jpg',
+      'lechon kawali':     'lechonkawali.jpg',
+      'chicken inasal':    'chickeninasal.jpg',
+      'bulalo':            'bulalo.jpg',
+      'halo-halo':         'halohalo.jpg',
+      'dinengdeng':        'dinengdeng.jpg',
+      'ginataang gulay':   'Ginataang-Gulay.jpg',
+      'chopsuey':            'chopsuey.jpg',
+    };
+
+    function getImage(foodName) {
+      const key = foodName.toLowerCase().trim();
+      const file = IMAGE_MAP[key];
+      return file
+        ? `img/${file}`
+        : `https://placehold.co/400x300/f5f0e8/c0392b?text=${encodeURIComponent(foodName)}`;
+    }
+
+    /* ================================================================
+       State
+    ================================================================ */
+    let allFoods      = [];
+    let activeCategory = 'All';
+    let searchQuery    = '';
+
+    /* ================================================================
+       API helpers
+    ================================================================ */
+    async function apiFetch(path) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        headers: { Authorization: `Bearer ${API_TOKEN}` },
+      });
+      if (!res.ok) throw new Error(`API error ${res.status}`);
+      return res.json();
+    }
+
+    async function apiPost(path, body) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${API_TOKEN}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || `API error ${res.status}`);
+      }
+      return data;
+    }
+
+    /* ================================================================
+       Render helpers
+    ================================================================ */
+    function buildFilterBar(foods) {
+      const categories = ['All', ...new Set(foods.map(f => f.category_name))];
+      const bar = document.getElementById('filterBar');
+      bar.innerHTML = '';
+
+      categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn' + (cat === activeCategory ? ' active' : '');
+        btn.dataset.category = cat;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          activeCategory = cat;
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderGrid();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function filteredFoods() {
+      return allFoods.filter(f => {
+        const matchCat    = activeCategory === 'All' || f.category_name === activeCategory;
+        const matchSearch = !searchQuery || f.food_name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchSearch;
+      });
+    }
+
+    function renderGrid() {
+      const grid  = document.getElementById('foodGrid');
+      const foods = filteredFoods();
+
+      document.getElementById('dishCount').innerHTML =
+        `<strong>${foods.length}</strong> Filipino ${foods.length === 1 ? 'dish' : 'dishes'}`;
+
+      if (foods.length === 0) {
+        grid.innerHTML = `
+          <div class="no-results">
+            <span>🍽️</span>
+            No dishes found. Try a different search or category.
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = foods.map((food, i) => `
+        <article class="food-card" data-id="${food.food_id}" role="button" tabindex="0"
+                 aria-label="View details for ${food.food_name}"
+                 style="animation-delay:${Math.min(i, 12) * 0.05}s">
+          <img src="${getImage(food.food_name)}"
+               alt="${food.food_name}"
+               loading="lazy"
+               onerror="this.src='https://placehold.co/400x300/f5f0e8/c0392b?text=${encodeURIComponent(food.food_name)}'" />
+          <div class="food-card-body">
+            <span class="tag">${food.category_name}</span>
+          </div>
+          <div class="food-card-name">${food.food_name}</div>
+        </article>
+      `).join('');
+
+      /* Attach click + keyboard handlers */
+      grid.querySelectorAll('.food-card').forEach(card => {
+        card.addEventListener('click', () => openModal(Number(card.dataset.id)));
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') openModal(Number(card.dataset.id));
+        });
+      });
+    }
+
+    /* ================================================================
+       Modal
+    ================================================================ */
+    async function openModal(foodId) {
+      /* Show the modal immediately with a lightweight placeholder from the
+         already-loaded list, then replace it with the real result of
+         GET /foods/{id} -- this demonstrates the API's single-food lookup
+         endpoint directly, rather than only ever reusing the bulk /foods
+         response. */
+      const placeholder = allFoods.find(f => f.food_id === foodId);
+      if (!placeholder) return;
+
+      document.getElementById('modalImg').src     = getImage(placeholder.food_name);
+      document.getElementById('modalImg').alt     = placeholder.food_name;
+      document.getElementById('modalTitle').textContent = placeholder.food_name;
+      document.getElementById('modalCategory').textContent = placeholder.category_name;
+      document.getElementById('modalOrigin').textContent   = placeholder.origin_name;
+      document.getElementById('modalInstructions').textContent = 'Loading full details…';
+      document.getElementById('modalIngredients').innerHTML = '';
+
+      document.getElementById('modalOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('modalClose').focus();
+
+      try {
+        const food = await apiFetch(`/foods/${foodId}`);
+
+        document.getElementById('modalImg').src         = getImage(food.food_name);
+        document.getElementById('modalImg').alt         = food.food_name;
+        document.getElementById('modalTitle').textContent     = food.food_name;
+        document.getElementById('modalCategory').textContent  = food.category_name;
+        document.getElementById('modalOrigin').textContent    = food.origin_name;
+        document.getElementById('modalInstructions').textContent = food.instructions;
+
+        const ingList = document.getElementById('modalIngredients');
+        if (food.ingredients && food.ingredients.length) {
+          ingList.innerHTML = food.ingredients
+            .map(i => `<span class="ing-chip">${i}</span>`)
+            .join('');
+        } else {
+          ingList.innerHTML = '<span class="ing-chip">—</span>';
+        }
+      } catch (err) {
+        /* GET /foods/{id} failed -- fall back to what we already had from
+           the bulk list rather than leaving the modal stuck on "Loading". */
+        document.getElementById('modalInstructions').textContent = placeholder.instructions || '';
+        const ingList = document.getElementById('modalIngredients');
+        if (placeholder.ingredients && placeholder.ingredients.length) {
+          ingList.innerHTML = placeholder.ingredients
+            .map(i => `<span class="ing-chip">${i}</span>`)
+            .join('');
+        }
+        console.warn('GET /foods/{id} failed, showing cached data instead:', err.message);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+
+    document.getElementById('modalOverlay').addEventListener('click', e => {
+      if (e.target === document.getElementById('modalOverlay')) closeModal();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    /* ================================================================
+       Search
+    ================================================================ */
+    function triggerSearch() {
+      searchQuery = document.getElementById('searchInput').value.trim();
+      renderGrid();
+    }
+
+    document.getElementById('searchBtn').addEventListener('click', triggerSearch);
+
+    document.getElementById('searchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') triggerSearch();
+    });
+
+    /* Live search */
+    document.getElementById('searchInput').addEventListener('input', () => {
+      searchQuery = document.getElementById('searchInput').value.trim();
+      renderGrid();
+    });
+
+    /* ================================================================
+       Toast notifications
+    ================================================================ */
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast show toast-${type}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3200);
+    }
+
+    /* ================================================================
+       Add Food Modal
+    ================================================================ */
+    let categories = [];
+    let origins = [];
+    let ingredients = [];
+    let referenceDataLoaded = false;
+
+    async function loadReferenceData() {
+      if (referenceDataLoaded) return;
+      const [catRes, origRes, ingRes] = await Promise.all([
+        apiFetch('/categories'),
+        apiFetch('/origins'),
+        apiFetch('/ingredients'),
+      ]);
+      categories = catRes;
+      origins = origRes;
+      ingredients = ingRes;
+      referenceDataLoaded = true;
+
+      const catSelect = document.getElementById('categorySelect');
+      catSelect.innerHTML = categories
+        .map(c => `<option value="${c.category_id}">${c.category_name}</option>`)
+        .join('');
+
+      const origSelect = document.getElementById('originSelect');
+      origSelect.innerHTML = origins
+        .map(o => `<option value="${o.origin_id}">${o.origin_name}</option>`)
+        .join('');
+
+      const checklist = document.getElementById('ingredientChecklist');
+      checklist.innerHTML = ingredients
+        .map(i => `
+          <label class="ing-check">
+            <input type="checkbox" value="${i.ingredient_id}" />
+            <span>${i.ingredient_name}</span>
+          </label>
+        `).join('');
+    }
+
+    function openAddModal() {
+      document.getElementById('addModalOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      loadReferenceData().catch(err => {
+        showToast(`Could not load form data: ${err.message}`, 'error');
+      });
+    }
+
+    function closeAddModal() {
+      document.getElementById('addModalOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+      document.getElementById('addFormError').textContent = '';
+    }
+
+    document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+    document.getElementById('addModalClose').addEventListener('click', closeAddModal);
+    document.getElementById('addModalOverlay').addEventListener('click', e => {
+      if (e.target === document.getElementById('addModalOverlay')) closeAddModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeAddModal();
+    });
+
+    document.getElementById('addFoodForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const errorBox = document.getElementById('addFormError');
+      const submitBtn = document.getElementById('submitFoodBtn');
+      errorBox.textContent = '';
+
+      const foodName = document.getElementById('foodNameInput').value.trim();
+      const categoryId = document.getElementById('categorySelect').value;
+      const originId = document.getElementById('originSelect').value;
+      const instructions = document.getElementById('instructionsInput').value.trim();
+      const ingredientIds = Array.from(
+        document.querySelectorAll('#ingredientChecklist input[type="checkbox"]:checked')
+      ).map(cb => Number(cb.value));
+
+      if (!foodName || !categoryId || !originId || !instructions) {
+        errorBox.textContent = 'Please fill in all required fields.';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.classList.add('loading');
+
+      try {
+        await apiPost('/foods', {
+          food_name: foodName,
+          category_id: Number(categoryId),
+          origin_id: Number(originId),
+          instructions: instructions,
+          ingredient_ids: ingredientIds,
+        });
+
+        showToast(`"${foodName}" was added to the cookbook! 🎉`, 'success');
+        document.getElementById('addFoodForm').reset();
+        closeAddModal();
+
+        /* Refresh the grid so the new dish appears immediately */
+        allFoods = await apiFetch('/foods');
+        buildFilterBar(allFoods);
+        renderGrid();
+      } catch (err) {
+        errorBox.textContent = err.message || 'Failed to add dish. Please try again.';
+        showToast('Could not add dish.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('loading');
+      }
+    });
+
+    /* ================================================================
+       Browse Reference Data Modal
+       ----------------------------------------------------------------
+       Lets the categories, origins, and ingredients endpoints be browsed
+       directly, rather than only ever being used behind the scenes by
+       the Add Dish form.
+    ================================================================ */
+    const browseCache = {}; // avoid re-fetching a tab already loaded this session
+    let activeBrowseTab = 'categories';
+
+    const BROWSE_CONFIG = {
+      categories: {
+        endpoint: '/categories',
+        label: 'GET /categories',
+        render: (items) => items
+          .map(c => `<span class="browse-chip">${c.category_name}</span>`)
+          .join(''),
+      },
+      origins: {
+        endpoint: '/origins',
+        label: 'GET /origins',
+        render: (items) => items
+          .map(o => `<span class="browse-chip browse-chip-orig">${o.origin_name}</span>`)
+          .join(''),
+      },
+      ingredients: {
+        endpoint: '/ingredients',
+        label: 'GET /ingredients',
+        render: (items) => items
+          .map(i => `<span class="browse-chip browse-chip-ing">${i.ingredient_name}</span>`)
+          .join(''),
+      },
+    };
+
+    async function loadBrowseTab(tab) {
+      const panel = document.getElementById('browsePanel');
+      const note  = document.getElementById('browseEndpointNote');
+      const config = BROWSE_CONFIG[tab];
+
+      note.textContent = config.label;
+
+      if (browseCache[tab]) {
+        panel.innerHTML = `<div class="browse-chip-list">${config.render(browseCache[tab])}</div>`;
+        return;
+      }
+
+      panel.innerHTML = '<div class="checklist-loading">Loading…</div>';
+
+      try {
+        const items = await apiFetch(config.endpoint);
+        browseCache[tab] = items;
+        panel.innerHTML = items.length
+          ? `<div class="browse-chip-list">${config.render(items)}</div>`
+          : '<p class="empty-state-small">Nothing here yet.</p>';
+      } catch (err) {
+        panel.innerHTML = `<p class="empty-state-small">Could not load: ${err.message}</p>`;
+      }
+    }
+
+    function openBrowseModal() {
+      document.getElementById('browseModalOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      loadBrowseTab(activeBrowseTab);
+    }
+
+    function closeBrowseModal() {
+      document.getElementById('browseModalOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('openBrowseModalBtn').addEventListener('click', openBrowseModal);
+    document.getElementById('browseModalClose').addEventListener('click', closeBrowseModal);
+    document.getElementById('browseModalOverlay').addEventListener('click', e => {
+      if (e.target === document.getElementById('browseModalOverlay')) closeBrowseModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeBrowseModal();
+    });
+
+    document.getElementById('browseTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.browse-tab');
+      if (!btn) return;
+      activeBrowseTab = btn.dataset.tab;
+      document.querySelectorAll('.browse-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      loadBrowseTab(activeBrowseTab);
+    });
+
+    /* ================================================================
+       Init – load data from API
+    ================================================================ */
+    async function init() {
+      try {
+        allFoods = await apiFetch('/foods');
+        buildFilterBar(allFoods);
+        renderGrid();
+      } catch (err) {
+        console.error('Failed to load foods:', err);
+        document.getElementById('foodGrid').innerHTML = `
+          <div class="no-results">
+            <span>⚠️</span>
+            Could not load dishes. Make sure the API server is running.<br/>
+            <small style="color:#c0392b;">${err.message}</small>
+          </div>`;
+        document.getElementById('dishCount').textContent = '0 Filipino dishes';
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
