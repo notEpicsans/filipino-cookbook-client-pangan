@@ -220,12 +220,12 @@ filipino-cookbook-client-pangan/
 
 | Field | Value |
 |---|---|
-| Name of API developer | Botones |
-| GitHub username | [His GitHub username] |
+| Name of API developer | Paolo Botones |
+| GitHub username | Borklaz3r |
 | Repository name | filipino-cookbook-api-botones |
-| Repository link | [Paste his repository link here] |
+| Repository link | https://github.com/borklaz3r/filipino-cookbook-api-botones.git |
 | Base URL | `http://localhost/filipino-cookbook-api-botones/public/api` |
-| Authentication method | Bearer token (`Authorization: Bearer <token>`) |
+| Authentication method | Bearer token (`Authorization: dmmmsu-cookbook-token-2026`) |
 | Available endpoints | `GET /foods`, `GET /foods/{id}`, `GET /categories`, `GET /origins`, `GET /ingredients` |
 | Selected endpoints used | `GET /foods` |
 | Problems encountered during installation/testing | His `config.php`/`config.example.php` set database credentials using PHP `define()` constants, but `getDbConnection()` in `public/index.php` reads credentials from `$_ENV` instead, so the constants were never actually used and the connection failed with an access-denied error. Fixed locally by creating a `.env` file (matching the `.env`-parsing logic already present elsewhere in his `index.php`) with the same credentials, which correctly populates `$_ENV`. Reported to the developer for a permanent fix on his end. |
