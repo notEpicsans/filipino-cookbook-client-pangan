@@ -144,7 +144,7 @@ Response:
 Screenshots are located in the `ScreenshotsOfUI/` folder at the project root.
 
 Test Client #1
-(SreenshotsOfUI/TestUI1.png)
+!(SreenshotsOfUI/TestUI1.png)
 
 
 ## 7. API Source and Acknowledgment
