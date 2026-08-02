@@ -37,7 +37,7 @@ Filipino Cookbook API by Paolo Botones
   dish image, category/origin badges, full ingredient list, and cooking
   instructions
 - **Dish counter** showing how many dishes match the current filter/search
-- Graceful **error handling** — if the API is unreachable or returns an
+- **Error handling** — if the API is unreachable or returns an
   error, a clear message is shown instead of a blank page or raw JSON
 
 ### Intended Users
