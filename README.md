@@ -21,8 +21,8 @@ process JSON responses, and present the data through appropriate UI elements
 rather than displaying raw JSON.
 
 ### API Used
-Filipino Cookbook API by Botones
-→ [Paste Botones' repository link here]
+Filipino Cookbook API by Paolo Botones
+→ https://github.com/borklaz3r/filipino-cookbook-api-botones.git
 
 ### Major Features
 - **Hero landing section** with a short introduction to the app
