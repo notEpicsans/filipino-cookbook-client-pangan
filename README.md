@@ -162,6 +162,10 @@ Test Client #5
 Test Client #6
 ![Test](ScreenshotsOfUI/TestUI6.png)
 
+
+
+Testing the API selected utilizing Thunderclient
+
 Test API #1
 ![Test](ScreenshotsOfUI/TestAPI1.png)
 
