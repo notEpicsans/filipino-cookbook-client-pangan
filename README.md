@@ -162,6 +162,23 @@ Test Client #5
 Test Client #6
 ![Test](ScreenshotsOfUI/TestUI6.png)
 
+Test API #1
+![Test](ScreenshotsOfUI/TestAPI1.png)
+
+Test API #2
+![Test](ScreenshotsOfUI/TestAPI2.png)
+
+Test API #3
+![Test](ScreenshotsOfUI/TestAPI3.png)
+
+Test API #4
+![Test](ScreenshotsOfUI/TestAPI4.png)
+
+Test API #5
+![Test](ScreenshotsOfUI/TestAPI5.png)
+
+Test API #6
+![Test](ScreenshotsOfUI/TestAPI6.png)
 
 ## 7. API Source and Acknowledgment
 
